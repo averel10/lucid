@@ -147,12 +147,20 @@ func seed(m *caldavtest.Server, now time.Time) error {
 
 	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 	date := func(d int) string { return day.AddDate(0, 0, d).Format("20060102") }
-	utc := func(d, h, mi int) string {
-		return day.AddDate(0, 0, d).Add(time.Duration(h)*time.Hour + time.Duration(mi)*time.Minute).Format("20060102T150405Z")
+	utc := func(d, h, mi int, sec ...int) string {
+		s := 0
+		if len(sec) > 0 {
+			s = sec[0]
+		}
+		return day.AddDate(0, 0, d).Add(time.Duration(h)*time.Hour + time.Duration(mi)*time.Minute + time.Duration(s)*time.Second).Format("20060102T150405Z")
 	}
 	// Local wall time in Europe/Berlin for the recurring events.
-	local := func(d, h, mi int) string {
-		return day.AddDate(0, 0, d).Add(time.Duration(h)*time.Hour + time.Duration(mi)*time.Minute).Format("20060102T150405")
+	local := func(d, h, mi int, sec ...int) string {
+		s := 0
+		if len(sec) > 0 {
+			s = sec[0]
+		}
+		return day.AddDate(0, 0, d).Add(time.Duration(h)*time.Hour + time.Duration(mi)*time.Minute + time.Duration(s)*time.Second).Format("20060102T150405")
 	}
 	monday := -int(day.Weekday()+6) % 7
 
@@ -168,12 +176,18 @@ func seed(m *caldavtest.Server, now time.Time) error {
 			"RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR")},
 		{work, "review.ics", vevent("demo-review", "Quarterly review", "DTSTART:"+utc(2, 13, 0), "DTEND:"+utc(2, 15, 0), "DESCRIPTION:Slides in the shared folder.")},
 		{work, "offsite.ics", vevent("demo-offsite", "Team offsite", "DTSTART;VALUE=DATE:"+date(-2), "DTEND;VALUE=DATE:"+date(0))},
+		// One-second span within a minute, as other clients write it (issue #19).
+		{personal, "same-minute-event.ics", vevent("demo-same-minute-event", "Coffee break",
+			"DTSTART;TZID=Europe/Berlin:"+local(1, 10, 0, 0), "DTEND;TZID=Europe/Berlin:"+local(1, 10, 0, 1))},
 		{tasks, "milk.ics", vtodo("demo-milk", "Buy milk", "DUE;VALUE=DATE:"+date(1), "PRIORITY:1", "DESCRIPTION:Oat milk\\n\\n- [ ] 2 liters\\n- [x] check fridge")},
 		{tasks, "taxes.ics", vtodo("demo-taxes", "File taxes", "DUE:"+utc(14, 17, 0), "PRIORITY:5", "STATUS:IN-PROCESS")},
 		{tasks, "plants.ics", vtodo("demo-plants", "Water plants", "STATUS:COMPLETED", "COMPLETED:"+utc(-1, 10, 0), "PERCENT-COMPLETE:100")},
 		// Starts after the standup, so the week view has room for its title.
 		{tasks, "slides.ics", vtodo("demo-slides", "Prepare slides", "DTSTART:"+utc(2, 9, 0), "DUE:"+utc(2, 10, 0))},
 		{tasks, "landlord.ics", vtodo("demo-landlord", "Call the landlord", "DUE:"+utc(0, 15, 0))},
+		// A due one second after its start within the same minute: a 30-minute point (issue #19).
+		{tasks, "same-minute-task.ics", vtodo("demo-same-minute-task", "Call the bank",
+			"DTSTART;TZID=Europe/Berlin:"+local(1, 7, 0, 0), "DUE;TZID=Europe/Berlin:"+local(1, 7, 0, 1))},
 		// Repeating tasks (FR-17) as other clients write them: on fixed days, with this
 		// Monday's repeat completed by an override (Thunderbird) ...
 		{tasks, "flowers.ics", calendar(
