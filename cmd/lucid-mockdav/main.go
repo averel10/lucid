@@ -147,12 +147,8 @@ func seed(m *caldavtest.Server, now time.Time) error {
 
 	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 	date := func(d int) string { return day.AddDate(0, 0, d).Format("20060102") }
-	utc := func(d, h, mi int, sec ...int) string {
-		s := 0
-		if len(sec) > 0 {
-			s = sec[0]
-		}
-		return day.AddDate(0, 0, d).Add(time.Duration(h)*time.Hour + time.Duration(mi)*time.Minute + time.Duration(s)*time.Second).Format("20060102T150405Z")
+	utc := func(d, h, mi int) string {
+		return day.AddDate(0, 0, d).Add(time.Duration(h)*time.Hour + time.Duration(mi)*time.Minute).Format("20060102T150405Z")
 	}
 	// Local wall time in Europe/Berlin for the recurring events.
 	local := func(d, h, mi int, sec ...int) string {
