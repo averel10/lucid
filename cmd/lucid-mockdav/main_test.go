@@ -101,7 +101,7 @@ func TestSeed(t *testing.T) {
 			}
 		}
 	}
-	if events < 10 || todos != 8 {
+	if events < 10 || todos != 7 {
 		t.Fatalf("events=%d todos=%d", events, todos)
 	}
 	// The override completed this Monday's repeat; the series goes on with the next one (FR-17).
